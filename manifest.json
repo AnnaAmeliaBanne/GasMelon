@@ -1,0 +1,9 @@
+{
+  "name": "LPJ kita",
+  "short_name": "LPJ kita",
+  "start_url": "index.php",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1f4e89"
+}

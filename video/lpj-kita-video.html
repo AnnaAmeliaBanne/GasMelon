@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LPJ kita - Video Pameran Capstone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --g1:#1f7a3a; --g2:#4caf50; --ink:#0d2b1a; --accent:#ffb020; --flame:#ff7a1a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; background:#0d2b1a;
+    font-family:"Poppins","Segoe UI",system-ui,sans-serif; color:#fff; }
+
+  /* ===== Latar ===== */
+  .stage {
+    position:relative; width:100vw; height:100vh; overflow:hidden;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(255,255,255,.28), transparent 40%),
+      radial-gradient(circle at 8% 95%, rgba(255,176,32,.25), transparent 38%),
+      linear-gradient(135deg, #0d3b22 0%, #1f7a3a 42%, #3fae5a 75%, #b8f0a0 100%);
+    background-size:auto, auto, 200% 200%;
+    animation:bgShift 18s ease-in-out infinite alternate;
+  }
+  @keyframes bgShift { to { background-position:0 0, 0 0, 100% 100%; } }
+
+  /* Pola titik halus */
+  .stage::before {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.12;
+    background-image:radial-gradient(#fff 1.2px, transparent 1.4px);
+    background-size:34px 34px;
+  }
+
+  /* Gelembung */
+  .bubble { position:absolute; bottom:-220px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,.04));
+    animation:rise linear infinite; }
+  @keyframes rise { to { transform:translateY(-130vh); } }
+
+  /* Tabung gas dekoratif */
+  .cyl { position:absolute; pointer-events:none; filter:drop-shadow(0 18px 24px rgba(0,0,0,.25));
+    animation:sway 9s ease-in-out infinite alternate; }
+  .cyl.faint { opacity:.22; }
+  @keyframes sway { to { transform:translate(18px,-26px) rotate(5deg); } }
+
+  /* ===== Scene ===== */
+  .scene {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:50px 80px;
+    opacity:0; transform:scale(.98); transition:opacity .8s ease, transform .8s ease;
+    pointer-events:none; z-index:2;
+  }
+  .scene.active { opacity:1; transform:none; pointer-events:auto; }
+
+  .kicker { font-size:17px; font-weight:600; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:14px; }
+  h1 { font-size:96px; font-weight:800; letter-spacing:-.03em; line-height:1;
+    text-shadow:0 8px 30px rgba(0,0,0,.25); }
+  h2 { font-size:50px; font-weight:800; line-height:1.15; margin-bottom:22px; text-shadow:0 6px 20px rgba(0,0,0,.2); }
+  p.sub { font-size:26px; opacity:.92; text-align:center; max-width:980px; line-height:1.5; }
+
+  .list { list-style:none; font-size:24px; line-height:1.55; max-width:620px; }
+  .list li { position:relative; padding-left:44px; margin:14px 0; opacity:0; transform:translateX(-18px);
+    transition:all .5s ease; }
+  .list li::before { content:""; position:absolute; left:0; top:.45em; width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--flame)); box-shadow:0 0 0 5px rgba(255,176,32,.2); }
+  .scene.active .list li { opacity:1; transform:none; }
+  .scene.active .list li:nth-child(2) { transition-delay:.4s; }
+  .scene.active .list li:nth-child(3) { transition-delay:.8s; }
+  .scene.active .list li:nth-child(4) { transition-delay:1.2s; }
+  .scene.active .list li:nth-child(5) { transition-delay:1.6s; }
+
+  /* Layout dua kolom: screenshot + penjelasan */
+  .split { display:flex; align-items:center; gap:60px; width:100%; max-width:1560px; }
+  .split .shot { flex:1.7; min-width:0; }
+  .split .txt { flex:1; }
+
+  .frame {
+    background:#fff; border-radius:22px; padding:12px;
+    box-shadow:0 36px 80px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.4);
+    transform:perspective(1400px) rotateY(-4deg) rotateX(2deg);
+    transition:transform .8s ease;
+  }
+  .scene.active .frame { transform:perspective(1400px) rotateY(-2deg) rotateX(1deg); }
+  .frame img { display:block; width:100%; height:auto; border-radius:14px; }
+  .frame img.kb { animation:none; }
+  .scene.active .frame img { animation:kb 10s ease-out forwards; }
+  @keyframes kb { from { transform:scale(1.02); } to { transform:scale(1.08) translate(-1%,-1%); } }
+  .frame { overflow:hidden; }
+
+  /* Kartu mockup login */
+  .mock { background:rgba(255,255,255,.97); color:#1d2b3a; border-radius:26px; padding:36px; width:480px;
+    box-shadow:0 30px 70px rgba(0,0,0,.4); margin-top:20px; }
+  .mock .logo-mini { text-align:center; font-weight:800; font-size:30px; color:var(--g1); margin-bottom:6px; }
+  .mock .lbl { font-weight:600; color:#6b7a8c; margin-top:16px; font-size:17px; }
+  .mock .field { background:#f1f8f2; border:1px solid #cfe5d3; border-radius:12px; padding:14px;
+    margin:8px 0 6px; font-size:19px; min-height:52px; }
+  .mock .btn { background:linear-gradient(135deg,var(--g1),var(--g2)); color:#fff; text-align:center;
+    padding:15px; border-radius:12px; font-weight:800; font-size:19px; margin-top:20px;
+    transition:transform .15s, filter .15s; }
+  .mock .btn.press { transform:scale(.96); filter:brightness(.9); }
+
+  /* Badge offline */
+  .badge-off { display:inline-block; padding:12px 24px; border-radius:40px;
+    background:rgba(255,176,32,.25); border:2px solid var(--accent); color:#fff3c4;
+    font-weight:700; font-size:24px; margin-bottom:24px; }
+
+  /* Progress & petunjuk */
+  .progress { position:absolute; bottom:0; left:0; height:6px; width:0; z-index:5;
+    background:linear-gradient(90deg,var(--accent),var(--flame)); }
+  .hint { position:absolute; top:18px; right:22px; font-size:14px; opacity:.5; z-index:5; }
+  .brand-tag { position:absolute; bottom:22px; left:40px; font-size:16px; font-weight:600;
+    letter-spacing:.08em; opacity:.6; z-index:5; }
+</style>
+</head>
+<body>
+
+<!-- Definisi ilustrasi tabung gas (dipakai ulang) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gTab" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#e8f5e9"/>
+      <stop offset=".5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c8e6c9"/>
+    </linearGradient>
+    <symbol id="tabung" viewBox="0 0 100 180">
+      <rect x="36" y="2" width="28" height="14" rx="4" fill="#9e9e9e"/>
+      <rect x="28" y="12" width="44" height="10" rx="3" fill="#bdbdbd"/>
+      <rect x="10" y="20" width="80" height="148" rx="36" fill="url(#gTab)" stroke="#1f7a3a" stroke-width="4"/>
+      <rect x="10" y="62" width="80" height="24" fill="#ff7a1a"/>
+      <rect x="10" y="150" width="80" height="18" rx="8" fill="#1f7a3a"/>
+      <text x="50" y="118" text-anchor="middle" font-size="18" font-weight="800" fill="#1f7a3a"
+            font-family="Poppins,Segoe UI,sans-serif">3 kg</text>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+
+  <!-- Dekorasi latar -->
+  <div class="bubble" style="left:6%;width:90px;height:90px;animation-duration:16s"></div>
+  <div class="bubble" style="left:22%;width:40px;height:40px;animation-duration:11s;animation-delay:-3s"></div>
+  <div class="bubble" style="left:48%;width:130px;height:130px;animation-duration:22s;animation-delay:-6s"></div>
+  <div class="bubble" style="left:72%;width:60px;height:60px;animation-duration:13s;animation-delay:-2s"></div>
+  <div class="bubble" style="left:90%;width:110px;height:110px;animation-duration:19s;animation-delay:-9s"></div>
+
+  <svg class="cyl faint" viewBox="0 0 100 180" style="left:3%;top:10%;width:150px;height:270px"><use href="#tabung" width="100" height="180"/></svg>
+  <svg class="cyl" viewBox="0 0 100 180" style="right:4%;top:8%;width:190px;height:342px;animation-duration:11s"><use href="#tabung" width="100" height="180"/></svg>
+  <svg class="cyl faint" viewBox="0 0 100 180" style="right:18%;bottom:6%;width:110px;height:198px;animation-duration:13s"><use href="#tabung" width="100" height="180"/></svg>
+  <svg class="cyl faint" viewBox="0 0 100 180" style="left:12%;bottom:4%;width:80px;height:144px;animation-duration:10s"><use href="#tabung" width="100" height="180"/></svg>
+
+  <!-- 1. Judul -->
+  <section class="scene active" data-ms="6500">
+    <div class="kicker">Proyek Capstone</div>
+    <h1>LPJ kita</h1>
+    <p class="sub" style="margin-top:26px">Sistem Verifikasi Penyaluran Gas LPG 3 Kg berbasis web,<br>dengan mode offline untuk daerah tanpa sinyal</p>
+    <p class="sub" style="margin-top:44px;font-size:18px;opacity:.75">Nama Anggota · Program Studi · Nama Kampus</p>
+  </section>
+
+  <!-- 2. Login -->
+  <section class="scene" data-ms="9000">
+    <div class="kicker">Langkah 1</div>
+    <h2>Masuk ke Sistem</h2>
+    <div class="mock">
+      <div class="logo-mini">LPJ kita</div>
+      <div class="lbl">Username</div>
+      <div class="field" id="u">&nbsp;</div>
+      <div class="lbl">Password</div>
+      <div class="field" id="p">&nbsp;</div>
+      <div class="btn" id="btn">Masuk</div>
+    </div>
+    <p class="sub" style="margin-top:22px;font-size:20px">Setiap peran hanya melihat menu yang menjadi tugasnya.</p>
+  </section>
+
+  <!-- 3. Dashboard pangkalan -->
+  <section class="scene" data-ms="9000">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-dashboard.png" alt="Dashboard pangkalan"></div></div>
+      <div class="txt">
+        <div class="kicker">Pangkalan</div>
+        <h2>Dashboard Pangkalan</h2>
+        <ul class="list">
+          <li>Sisa stok tabung dan jatah tabung tampil langsung</li>
+          <li>Jumlah tersalur hari ini</li>
+          <li>Pasokan yang menunggu konfirmasi</li>
+          <li>Lokasi pangkalan otomatis sesuai akun</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Catat penyaluran -->
+  <section class="scene" data-ms="10000">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-catat.png" alt="Catat penyaluran"></div></div>
+      <div class="txt">
+        <div class="kicker">Pangkalan</div>
+        <h2>Catat Penyaluran</h2>
+        <ul class="list">
+          <li>Tanggal dan waktu terisi otomatis</li>
+          <li>Jumlah tabung dibatasi sesuai sisa stok</li>
+          <li>NIK penerima dapat diisi</li>
+          <li>Tetap bisa dipakai saat offline</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Cari konsumen -->
+  <section class="scene" data-ms="7500">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-cari.png" alt="Cari konsumen"></div></div>
+      <div class="txt">
+        <div class="kicker">Pangkalan</div>
+        <h2>Cari Konsumen</h2>
+        <ul class="list">
+          <li>Masukkan NIK 16 digit untuk mencari penerima</li>
+          <li>Data penerima langsung ditampilkan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Konfirmasi penerimaan -->
+  <section class="scene" data-ms="7000">
+    <div class="kicker">Pangkalan</div>
+    <h2>Konfirmasi Penerimaan</h2>
+    <ul class="list">
+      <li>Pasokan yang dikirim muncul sebagai menunggu</li>
+      <li>Pangkalan mengonfirmasi penerimaan pasokan</li>
+    </ul>
+  </section>
+
+  <!-- 7. Dashboard instansi -->
+  <section class="scene" data-ms="8000">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-dashboard-instansi.png" alt="Dashboard instansi"></div></div>
+      <div class="txt">
+        <div class="kicker">Instansi</div>
+        <h2>Pantauan Instansi</h2>
+        <ul class="list">
+          <li>Tersalur bulan ini dan tahun ini</li>
+          <li>Jumlah pangkalan aktif</li>
+          <li>Total penerima LPJ yang terdaftar</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Pencarian penerima -->
+  <section class="scene" data-ms="9000">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-pencarian.png" alt="Pencarian penerima LPJ"></div></div>
+      <div class="txt">
+        <div class="kicker">Instansi</div>
+        <h2>Pencarian Penerima</h2>
+        <ul class="list">
+          <li>Cari berdasarkan nama atau NIK</li>
+          <li>Frekuensi dan total tabung tiap penerima</li>
+          <li>Tanggal terakhir membeli</li>
+          <li>Unduh data dalam format CSV</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Tambah penerima -->
+  <section class="scene" data-ms="8000">
+    <div class="split">
+      <div class="shot"><div class="frame"><img src="gambar/ss-tambah.png" alt="Tambah penerima LPJ"></div></div>
+      <div class="txt">
+        <div class="kicker">Instansi</div>
+        <h2>Daftarkan Penerima Baru</h2>
+        <ul class="list">
+          <li>Isi NIK, nama, tempat dan tanggal lahir</li>
+          <li>Pilih jenis kelamin dan alamat lengkap</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Offline -->
+  <section class="scene" data-ms="7500">
+    <div class="kicker">Mode Offline</div>
+    <h2>Tetap Bekerja Tanpa Sinyal</h2>
+    <div class="badge-off">● Offline · data tersimpan di perangkat</div>
+    <ul class="list">
+      <li>Penyaluran tetap bisa dicatat saat tidak ada internet</li>
+      <li>Data otomatis dikirim ketika koneksi kembali</li>
+    </ul>
+  </section>
+
+  <!-- 11. Penutup -->
+  <section class="scene" data-ms="7000">
+    <div class="kicker">Terima Kasih</div>
+    <h1>LPJ kita</h1>
+    <p class="sub" style="margin-top:26px">Penyaluran yang tercatat, tepat sasaran, dan bisa diawasi</p>
+    <p class="sub" style="margin-top:44px;font-size:20px;opacity:.8">Pertanyaan &amp; Demo Langsung</p>
+  </section>
+
+  <div class="progress" id="prog"></div>
+  <div class="hint">Spasi: jeda · ← →: pindah slide</div>
+  <div class="brand-tag">🔥 LPJ kita</div>
+</div>
+
+<script>
+  const scenes = [...document.querySelectorAll('.scene')];
+  const N = scenes.length;
+  const prog = document.getElementById('prog');
+  let idx = 0, timer = null, paused = false, elapsed = 0, start = 0;
+  let loginTimers = [];
+
+  // Gelembung & tabung diberi posisi acak sederhana bila perlu (sudah diatur di markup)
+
+  function hentikanAnimasiLogin() {
+    loginTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+    loginTimers = [];
+  }
+
+  function animasiLogin() {
+    const u = document.getElementById('u');
+    const p = document.getElementById('p');
+    const b = document.getElementById('btn');
+    u.textContent = ''; p.textContent = ''; b.classList.remove('press');
+
+    const teks = 'budi', sandi = '••••••••';
+    let i = 0, j = 0;
+
+    const t1 = setInterval(() => {
+      u.textContent = teks.slice(0, ++i);
+      if (i >= teks.length) clearInterval(t1);
+    }, 200);
+    loginTimers.push(t1);
+
+    const t2 = setTimeout(() => {
+      const t3 = setInterval(() => {
+        p.textContent = sandi.slice(0, ++j);
+        if (j >= sandi.length) clearInterval(t3);
+      }, 130);
+      loginTimers.push(t3);
+    }, 1500);
+    loginTimers.push(t2);
+
+    loginTimers.push(setTimeout(() => b.classList.add('press'), 3300));
+  }
+
+  function sisa() { return +scenes[idx].dataset.ms - elapsed; }
+
+  function jadwal() {
+    clearTimeout(timer);
+    if (paused) return;
+    start = performance.now();
+    timer = setTimeout(() => tampil(idx + 1), sisa());
+  }
+
+  function jeda() {
+    if (paused) return;
+    paused = true;
+    clearTimeout(timer);
+    elapsed += performance.now() - start;
+  }
+
+  function tampil(n) {
+    idx = (n + N) % N;
+    elapsed = 0;
+    scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
+    hentikanAnimasiLogin();
+    if (scenes[idx].querySelector('#u')) animasiLogin();
+    jadwal();
+  }
+
+  function progress() {
+    const ms = +scenes[idx].dataset.ms;
+    const now = paused ? elapsed : elapsed + (performance.now() - start);
+    prog.style.width = Math.min(100, (now / ms) * 100) + '%';
+    requestAnimationFrame(progress);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (paused) { paused = false; jadwal(); }
+      else jeda();
+      return;
+    }
+    if (e.repeat) return;
+    if (e.code === 'ArrowRight') tampil(idx + 1);
+    if (e.code === 'ArrowLeft') tampil(idx - 1);
+  });
+
+  tampil(0);
+  progress();
+</script>
+</body>
+</html>
